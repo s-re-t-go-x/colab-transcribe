@@ -30,7 +30,7 @@ DEFAULT_CONFIG = {
     "TIMEZONE": "Asia/Ho_Chi_Minh",
     "DEFAULT_DAYS": 2,             # 含今天。输入 0 可列出全部
     "TITLE_SUFFIX": "录音翻译",    # 自动命名后缀，不需要可改为 ""
-    "BEAM_SIZE": 1,
+    "BEAM_SIZE": 5,
     "BATCH_SIZE": 32,
     # 自定义文件名日期识别格式（带年份 %Y 的格式会自动优先匹配，避免去年同月日误入）
     "DATE_FORMATS": [
