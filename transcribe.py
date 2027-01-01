@@ -87,7 +87,7 @@ def get_preset(lang):
             "language": "en",           # 该微调模型训练时借用了 en token 代表苗语
             "without_timestamps": True, # 模型未训时间戳，改由 VAD 提供每段起止时间
             "chunk_length": 30,
-            "batch_size_gpu": min(BATCH_SIZE, 24),
+            "batch_size_gpu": min(BATCH_SIZE, 16),
         }
     if code == "ne":
         return {
@@ -96,7 +96,7 @@ def get_preset(lang):
             "language": "ne",
             "without_timestamps": True, # 模型未训时间戳，改由 VAD 提供每段起止时间
             "chunk_length": 30,
-            "batch_size_gpu": BATCH_SIZE,
+            "batch_size_gpu": min(BATCH_SIZE, 12),
         }
     return {
         "label": f"{code} (large-v3-turbo)",
