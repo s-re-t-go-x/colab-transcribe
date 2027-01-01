@@ -96,7 +96,7 @@ def get_preset(lang):
             "language": "ne",
             "without_timestamps": True, # 模型未训时间戳，改由 VAD 提供每段起止时间
             "chunk_length": 30,
-            "batch_size_gpu": BATCH_SIZE),
+            "batch_size_gpu": BATCH_SIZE,
         }
     return {
         "label": f"{code} (large-v3-turbo)",
