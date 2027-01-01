@@ -149,7 +149,7 @@ def recording_date(name, today):
 
 def parse_selection(raw, total):
     raw = raw.strip().lower().replace("，", ",")
-    if raw in ("all", "*"):
+    if raw in ("a", "all", "*"):
         return list(range(total))
     indices = []
     for part in raw.split(","):
@@ -527,7 +527,7 @@ def plan_jobs(book, tabs, journal, jobs, files, titles, preset):
         return None, []
     if overwrites:
         print("\n将替换以下工作表的 A 列和 C1：" + "、".join(overwrites))
-        if input("输入 覆盖 确认，其他输入取消本批任务：").strip() != "覆盖":
+        if input("输入 y 确认覆盖，其他输入取消本批任务：").strip().lower() not in ("y", "yes", "覆盖"):
             return None, []
 
     requests = creates
@@ -819,22 +819,25 @@ def main():
             for i, (_, job, _) in enumerate(pending, 1):
                 print(f"  {i}. [{job['status']}] {job['name']} → {job['title']}")
             print()
-            mode = input("回车续跑；输 新建 选择录音；输 取消 管理待处理任务：").strip()
+            mode = input("回车=续跑 | c=清空重选（或 c 1,2） | n=保留并新建：").strip()
             if mode == "":
                 run_jobs(book, drive, make_drive, journal["sheetId"], pending)
                 return
-            if mode == "取消":
-                indices = parse_selection(input("\n取消哪些待处理任务？请输入编号或 all："), len(pending))
-                if input("取消会丢弃所选任务的缓存稿。输入 确认 继续：").strip() == "确认":
-                    book.submit([
-                        journal_update(journal["sheetId"], row, dict(job, status=CANCELLED), clear_chunks=len(chunks))
-                        for row, job, chunks in (pending[i] for i in indices)
-                    ])
-                    print("\n已取消。重新运行可选择其他任务。")
-                    cleanup_journal(book, journal["sheetId"])
-                return
-            if mode != "新建":
-                raise ValueError("请选择回车、 新建 或 取消。")
+            cancel_match = re.fullmatch(r"(?:c|取消)(?:\s+(.+))?", mode, re.I)
+            if cancel_match:
+                targets = [pending[i] for i in parse_selection(cancel_match.group(1) or "all", len(pending))]
+                if any(chunks for _, _, chunks in targets):
+                    if input("含已转录缓存稿，输 y 确认丢弃：").strip().lower() not in ("y", "yes", "确认"):
+                        print("已放弃取消。")
+                        return
+                book.submit([
+                    journal_update(journal["sheetId"], row, dict(job, status=CANCELLED), clear_chunks=len(chunks))
+                    for row, job, chunks in targets
+                ])
+                cleanup_journal(book, journal["sheetId"])
+                print(f"\n已取消 {len(targets)} 条，继续选择录音...")
+            elif mode.lower() not in ("n", "新建"):
+                raise ValueError("请直接回车、输 c（清空重选）或 n（保留并新建）。")
 
         preset = get_preset(TRANSCRIBE_LANG)
         if preset["model"] == "drive:hmong" and not extract_drive_id(HMONG_MODEL_FILE_ID):
