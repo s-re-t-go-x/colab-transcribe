@@ -92,11 +92,11 @@ def get_preset(lang):
     if code == "ne":
         return {
             "label": "尼泊尔语 (ne · 微调 Turbo)",
-            "model": "kiranpantha/whisper-large-v3-turbo-nepali-ctranslate2",
+            "model": "ayushkhadkaa/whisper-turbo-nepali-ct2-fp16",
             "language": "ne",
             "without_timestamps": True, # 模型未训时间戳，改由 VAD 提供每段起止时间
             "chunk_length": 30,
-            "batch_size_gpu": min(BATCH_SIZE, 12),
+            "batch_size_gpu": BATCH_SIZE),
         }
     return {
         "label": f"{code} (large-v3-turbo)",
